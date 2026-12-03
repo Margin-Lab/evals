@@ -39,7 +39,7 @@ Daily agent defaults are versioned under `configs/example-agent-configs/`:
 
 | Tracker | Configuration | Model | Reasoning effort |
 | --- | --- | --- | --- |
-| Codex | `codex-gpt-6.1-sol-high` | `gpt-6.1-sol` | `high` |
+| Codex | `codex-gpt-6.2-sol-high` | `gpt-6.2-sol` | `high` |
 | Claude Code | `claude-code-opus-5.5-high` | `claude-opus-5-5` | `high` |
 | Antigravity CLI (trial, 6 tasks a night) | `antigravity-cli-gemini-4-neon-high` | `gemini-4-neon-high` | `high` |
 
@@ -48,9 +48,9 @@ agent CLI without the unified configuration model allowlist. The daily scripts
 resolve these defaults relative to this checkout; older local agent configs
 are no longer used. Credentials, eval settings, and the Claude warm-up script
 remain local. Fast-forward the production checkout to activate these defaults.
-Codex writes new runs under `runs/codex/gpt-6-1-sol-high`; statistics still read
-the historical Sol 5.6 high/xhigh series for their history. Claude retains its
-existing run directory.
+Codex writes new runs under `runs/codex/gpt-6-2-sol-high` from 2026-12-04;
+statistics still read the GPT-6.1 Sol high and Sol 5.6 high/xhigh series for
+their history. Claude retains its existing run directory.
 
 ### Baselines
 
@@ -67,6 +67,10 @@ fixed set of days, the same days the site's sustained-drop check uses
 
 When a tracker's model changes, collect a new baseline, then change the rate here,
 in `run-codex.sh` or `run-claude-code.sh`, and the window on the site together.
+
+Codex is collecting GPT-6.2 Sol/high's baseline from its first run on
+2026-12-04, and the site pauses detection for Codex meanwhile. Until the new
+baseline is set, Codex's window tests still use GPT-6.1 Sol/high's rate above.
 
 ### One agent CLI version per run
 

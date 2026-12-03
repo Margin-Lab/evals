@@ -9,22 +9,25 @@ DAILY_STATE_DIR="${MARGINLAB_DAILY_STATE_DIR:-${ROOT_DIR}/daily-runs}"
 SWE_SUITES_ROOT="${MARGINLAB_SWE_SUITES_ROOT:-${ROOT_DIR}/swe-suites}"
 PROJECTS_ROOT="${MARGINLAB_PROJECTS_ROOT:-$(cd "${ROOT_DIR}/.." && pwd)}"
 RAW_REPOSITORY="${MARGINLAB_RAW_REPOSITORY:-${PROJECTS_ROOT}/marginlab}"
-MODEL_SERIES="gpt-6-1-sol-high"
+MODEL_SERIES="gpt-6-2-sol-high"
 RUN_TIMESTAMP="${RUN_TIMESTAMP:-$(date +%Y%m%d-%H%M%S)}"
 CODEX_RUNS_DIR="${DAILY_STATE_DIR}/runs/codex"
 TARGET_DIR="${CODEX_RUNS_DIR}/${MODEL_SERIES}/${RUN_TIMESTAMP}"
 RUNS_DIR="$(dirname "${TARGET_DIR}")"
 RUN_DATE="${TARGET_DIR##*/}"
 RUN_DATE_FORMATTED="${RUN_DATE:0:4}-${RUN_DATE:4:2}-${RUN_DATE:6:2}"
+# GPT-6.2 Sol/high is collecting its baseline, and the site pauses detection for
+# Codex meanwhile (CODEX_BASELINE_COLLECTING in the site's
+# hosting/src/lib/tracker-mode.ts). Until it is set, the window tests still use
 # GPT-6.1 Sol/high's baseline: the pooled pass rate of its daily runs from
-# 2026-11-08 to 2026-11-26 (540 of 889 graded tasks, 18 runs). It must match
-# CODEX_BASELINE_WINDOW in the site's hosting/src/lib/tracker-mode.ts; the site
-# build stops if they differ.
+# 2026-11-08 to 2026-11-26 (540 of 889 graded tasks, 18 runs). The new baseline
+# must match the window the site sets with it; the site build stops if they differ.
 BASELINE_P0="${CODEX_BASELINE_P0:-0.6074}"
 marginlab_load_daily_run_policy
 SYNC_DESTINATION="${RAW_REPOSITORY}/data/benchmarks/degradation_trackers/codex/swe-bench-pro/data"
 BASELINE_SERIES=(
   "${MODEL_SERIES}"
+  "gpt-6-1-sol-high"
   "gpt-5-6-sol-high"
   "gpt-5-6-sol-xhigh"
 )
@@ -75,9 +78,9 @@ fi
 # split the run across versions nor fail tasks while its builds are uploading.
 PINNED_CONFIG_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/marginlab-codex-config.XXXXXX")"
 trap 'rm -rf -- "${PINNED_CONFIG_ROOT}"' EXIT
-AGENT_CONFIG="${PINNED_CONFIG_ROOT}/codex-gpt-6.1-sol-high"
+AGENT_CONFIG="${PINNED_CONFIG_ROOT}/codex-gpt-6.2-sol-high"
 CODEX_VERSION="$(python3 "${SCRIPT_DIR}/lib/pin_agent_config.py" \
-  --config "${SCRIPT_DIR}/../../configs/example-agent-configs/codex-gpt-6.1-sol-high" \
+  --config "${SCRIPT_DIR}/../../configs/example-agent-configs/codex-gpt-6.2-sol-high" \
   --version-input codex_version \
   --package @openai/codex \
   --binary codex \

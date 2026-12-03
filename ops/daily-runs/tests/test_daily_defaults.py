@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class DailyDefaultsTests(unittest.TestCase):
     def test_daily_model_defaults(self):
         for tracker, name, model in (
-            ("codex", "codex-gpt-6.1-sol-high", "gpt-6.1-sol"),
+            ("codex", "codex-gpt-6.2-sol-high", "gpt-6.2-sol"),
             ("claude-code", "claude-code-opus-5.5-high", "claude-opus-5-5"),
         ):
             with self.subTest(tracker=tracker), tempfile.TemporaryDirectory() as tmp:
@@ -100,7 +100,7 @@ class DailyDefaultsTests(unittest.TestCase):
                     settings = tomllib.loads(config["input"]["config_toml"])
                     self.assertEqual(settings["model"], model)
                     self.assertEqual(settings["model_reasoning_effort"], "high")
-                    self.assertIn("/gpt-6-1-sol-high/", args[args.index("--output") + 1])
+                    self.assertIn("/gpt-6-2-sol-high/", args[args.index("--output") + 1])
                 else:
                     startup = config["input"]["startup_args"]
                     self.assertEqual(startup[startup.index("--model") + 1], model)
