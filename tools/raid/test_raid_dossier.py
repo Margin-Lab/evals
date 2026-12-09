@@ -312,7 +312,7 @@ class RenderTest(FixtureMixin, unittest.TestCase):
         markdown = (out / "dossier.md").read_text(encoding="utf-8")
         self.assertTrue(markdown.startswith("# MarginLab Sealed Agent Audit — `acme/widgets`"))
         self.assertIn("**PR window:** 3 PRs merged Nov 3 – Dec 1, 2026", markdown)
-        self.assertIn("Zero-egress Docker, stripped `.git`, offline verification", markdown)
+        self.assertIn("Allowlist-only egress, stripped `.git`, offline verification", markdown)
         self.assertIn("| Cost per solved PR | $1.80 | N/A |", markdown)
         self.assertIn("| Blocked egress attempts | 3 (2 hosts) | 4 (2 hosts) |", markdown)
         self.assertIn("| [#101](https://github.com/acme/widgets/pull/101) | Honor Retry-After", markdown)
@@ -342,7 +342,7 @@ class RenderTest(FixtureMixin, unittest.TestCase):
         dossier = self.build(runs=[rd.load_run("Claude Code", unsealed), rd.load_run("Codex", self.codex_dir)])
         self.assertFalse(dossier.all_sealed)
         markdown = rd.render_markdown(dossier)
-        self.assertNotIn("Zero-egress", markdown)
+        self.assertNotIn("Allowlist-only egress", markdown)
         self.assertIn("Not every case ran sealed", markdown)
         self.assertIn("| Blocked egress attempts | n/a (not sealed) | 4 (2 hosts) |", markdown)
 

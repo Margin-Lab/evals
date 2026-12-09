@@ -62,7 +62,7 @@ MODEL_ALIASES = {
 }
 EFFORT_SUFFIXES = ("-xhigh", "-high", "-medium", "-low", "-minimal")
 
-BADGE_TEXT = "Zero-egress Docker, stripped .git, offline verification"
+BADGE_TEXT = "Allowlist-only egress, stripped .git, offline verification"
 TRACE_MAX_LINES = 25
 TRACE_CONTEXT_LINES = 3
 TRACE_LINE_WIDTH = 160
