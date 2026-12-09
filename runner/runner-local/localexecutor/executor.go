@@ -76,6 +76,9 @@ type Config struct {
 	ImageResolver        imageresolver.Resolver
 
 	CleanupBuiltImages bool
+
+	Sealed           bool
+	SealedAllowHosts []string
 }
 
 type Executor struct {
@@ -97,6 +100,9 @@ type Executor struct {
 	imageCleaner         imageresolver.Cleaner
 
 	cleanupBuiltImages bool
+
+	sealed           bool
+	sealedAllowHosts []string
 
 	imageBuildRefMu sync.Mutex
 	imageBuildRefs  map[string]int
@@ -189,6 +195,8 @@ func New(cfg Config) (*Executor, error) {
 		imageResolver:             imageResolver,
 		imageCleaner:              imageCleaner,
 		cleanupBuiltImages:        cfg.CleanupBuiltImages,
+		sealed:                    cfg.Sealed,
+		sealedAllowHosts:          append([]string(nil), cfg.SealedAllowHosts...),
 		imageBuildRefs:            map[string]int{},
 		runDirs:                   map[string]string{},
 	}, nil
@@ -278,6 +286,14 @@ func (e *Executor) ExecuteInstance(
 		return fail(store.InstanceResult{}, nil, err)
 	}
 	executionMode := normalizeExecutionMode(run.Bundle.ResolvedSnapshot.Execution.Mode)
+	sealed := e.sealed && executionMode != runbundle.ExecutionModeOracleRun
+	sealedAllowHosts := ""
+	if sealed {
+		sealedAllowHosts, err = sealedAllowHostsCSV(run.Bundle.ResolvedSnapshot.Agent.Definition.Manifest.Name, e.sealedAllowHosts)
+		if err != nil {
+			return fail(store.InstanceResult{}, nil, err)
+		}
+	}
 	requiredAgentEnv := []string(nil)
 	resolvedAuthFiles := []resolvedLocalAuthCredential(nil)
 	if executionMode != runbundle.ExecutionModeOracleRun {
@@ -368,7 +384,22 @@ func (e *Executor) ExecuteInstance(
 		defer os.RemoveAll(authStageDir)
 	}
 
-	containerID, baseURL, err := e.startContainer(ctx, caseSpec.Image, requiredAgentEnv, bootWriter, logs, executionMode != runbundle.ExecutionModeOracleRun)
+	sealedNetwork := ""
+	sealedGitBackup := ""
+	if sealed {
+		sealedNetwork, err = e.createSealedNetwork(ctx, bootWriter, logs)
+		if err != nil {
+			return fail(store.InstanceResult{}, nil, err)
+		}
+		defer e.removeSealedNetwork(sealedNetwork, logs)
+		defer func() {
+			if sealedGitBackup != "" {
+				_ = os.Remove(sealedGitBackup)
+			}
+		}()
+	}
+
+	containerID, baseURL, err := e.startContainer(ctx, caseSpec.Image, requiredAgentEnv, bootWriter, logs, executionMode != runbundle.ExecutionModeOracleRun && !sealed)
 	if err != nil {
 		return fail(store.InstanceResult{}, nil, err)
 	}
@@ -406,6 +437,20 @@ func (e *Executor) ExecuteInstance(
 		}
 		e.removeContainer(context.Background(), containerID)
 	}()
+	if sealed {
+		if err := e.connectSealedNetwork(ctx, sealedNetwork, containerID, sealedTaskAlias, logs); err != nil {
+			return fail(store.InstanceResult{}, nil, err)
+		}
+		sidecarID, sidecarURL, err := e.startSealedGatekeeper(ctx, sealedNetwork, sealedAllowHosts, bootWriter, logs)
+		if err != nil {
+			return fail(store.InstanceResult{}, nil, err)
+		}
+		defer func() {
+			e.copySealedAuditLog(sidecarID, runfs.InstanceDir(runDir, inst.InstanceID), logs)
+			e.removeContainer(context.Background(), sidecarID)
+		}()
+		baseURL = sidecarURL
+	}
 	if executionMode != runbundle.ExecutionModeOracleRun {
 		selectedAgentServerBinary, err := e.resolveAgentServerBinaryForContainer(ctx, containerID)
 		if err != nil {
@@ -500,6 +545,16 @@ func (e *Executor) ExecuteInstance(
 			return fail(store.InstanceResult{}, nil, err)
 		}
 
+		var sealedBeforeRun func(context.Context) error
+		var sealedRunEnv map[string]string
+		if sealed {
+			sealedRunEnv = sealedProxyEnv()
+			sealedBeforeRun = func(runCtx context.Context) error {
+				backupPath, err := e.sealTaskContainer(runCtx, containerID, caseSpec.AgentCwd, logs)
+				sealedGitBackup = backupPath
+				return err
+			}
+		}
 		agentExec, err := agentexecutor.New(agentexecutor.Config{
 			BaseURL:      baseURL,
 			HTTPClient:   e.httpClient,
@@ -509,6 +564,8 @@ func (e *Executor) ExecuteInstance(
 			OnStep: func(ev agentexecutor.StepEvent) {
 				_ = logs.Step(store.ArtifactRoleAgentControl, ev.Step, ev.Status, ev.Message, ev.Details)
 			},
+			BeforeRun: sealedBeforeRun,
+			RunEnv:    sealedRunEnv,
 		})
 		if err != nil {
 			return fail(store.InstanceResult{}, nil, err)
@@ -532,6 +589,11 @@ func (e *Executor) ExecuteInstance(
 
 		if err != nil {
 			return fail(result, artifacts, err)
+		}
+		if sealedGitBackup != "" {
+			if err := e.restoreCaseGitHistory(ctx, containerID, caseSpec.AgentCwd, sealedGitBackup, logs); err != nil {
+				return fail(result, artifacts, err)
+			}
 		}
 	} else {
 		provisionedAt := time.Now().UTC()

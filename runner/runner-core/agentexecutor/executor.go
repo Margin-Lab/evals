@@ -31,6 +31,12 @@ type Config struct {
 	AuthFiles    []StartRunAuthFile
 	PollInterval time.Duration
 	OnStep       func(StepEvent)
+	// BeforeRun, when set, runs after POST /v1/agent/install succeeds and
+	// before POST /v1/run. A nil hook leaves the flow unchanged.
+	BeforeRun func(ctx context.Context) error
+	// RunEnv, when set, is merged into the env sent with POST /v1/run and
+	// overrides keys that are already present.
+	RunEnv map[string]string
 }
 
 type StartRunAuthFile struct {
@@ -54,6 +60,8 @@ type Executor struct {
 	authFiles    []StartRunAuthFile
 	pollInterval time.Duration
 	onStep       func(StepEvent)
+	beforeRun    func(ctx context.Context) error
+	runEnv       map[string]string
 }
 
 func New(cfg Config) (*Executor, error) {
@@ -87,6 +95,8 @@ func New(cfg Config) (*Executor, error) {
 		authFiles:    append([]StartRunAuthFile(nil), cfg.AuthFiles...),
 		pollInterval: pollInterval,
 		onStep:       cfg.OnStep,
+		beforeRun:    cfg.BeforeRun,
+		runEnv:       cloneStringMap(cfg.RunEnv),
 	}, nil
 }
 
@@ -185,6 +195,17 @@ func (e *Executor) ExecuteInstance(ctx context.Context, run store.Run, inst stor
 	}
 	e.emitStep("agent.install", "completed", "POST /v1/agent/install completed; installation is ready for execution.", completedInstallDetails)
 
+	if e.beforeRun != nil {
+		e.emitStep("run.before_run", "start", "Running the pre-run hook after agent install and before POST /v1/run.", nil)
+		if err := e.beforeRun(ctx); err != nil {
+			e.emitStep("run.before_run", "failed", "Pre-run hook failed; the agent run was not started.", map[string]string{
+				"error": err.Error(),
+			})
+			return store.InstanceResult{}, nil, err
+		}
+		e.emitStep("run.before_run", "completed", "Pre-run hook completed; continuing to POST /v1/run.", nil)
+	}
+
 	runCleanupDetails := map[string]string{"endpoint": "/v1/run"}
 	e.emitStep("run.cleanup_previous", "start", "Sending DELETE /v1/run to clear any stale active run state before launch.", cloneStringMap(runCleanupDetails))
 	if err := e.deleteRun(context.Background()); err != nil {
@@ -215,6 +236,14 @@ func (e *Executor) ExecuteInstance(ctx context.Context, run store.Run, inst stor
 			Cols: runDefaults.PTY.Cols,
 			Rows: runDefaults.PTY.Rows,
 		},
+	}
+	if len(e.runEnv) > 0 {
+		if startReq.Env == nil {
+			startReq.Env = make(map[string]string, len(e.runEnv))
+		}
+		for key, value := range e.runEnv {
+			startReq.Env[key] = value
+		}
 	}
 	runStartDetails := map[string]string{
 		"endpoint":               "/v1/run",

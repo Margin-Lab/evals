@@ -81,12 +81,15 @@ func (a *App) runRun(ctx context.Context, args []string) error {
 	pruneBuiltImage := fs.Int("prune-built-image", 0, "enable lazy-built cleanup and globally prune all unused Docker images from the selected daemon every N completed executed instances (0 disables)")
 	dryRun := fs.Bool("dry-run", false, "skip agent execution but still run case tests on the pristine workspace")
 	oracleRun := fs.Bool("oracle-run", false, "skip agent execution, apply oracle/solve.sh, then run case tests")
+	sealed := fs.Bool("sealed", false, "isolate task-container egress behind an allowlisting gatekeeper sidecar and strip .git history before the agent runs")
 
 	runTimeout := fs.Duration("run-timeout", 0, "timeout waiting for run completion")
 	var agentEnv envFlag
 	var agentBinds bindFlag
 	fs.Var(&agentEnv, "agent-env", "agent-server container env var in KEY=VALUE form; repeatable")
 	fs.Var(&agentBinds, "agent-bind", "agent-server container bind mount in HOST_PATH=CONTAINER_PATH form; repeatable")
+	var sealedAllowHosts hostListFlag
+	fs.Var(&sealedAllowHosts, "sealed-allow-host", "extra exact hostname the sealed egress proxy may reach; repeatable")
 
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -226,6 +229,8 @@ func (a *App) runRun(ctx context.Context, args []string) error {
 		Binds:                     agentBinds.Clone(),
 		AuthFileOverridePath:      strings.TrimSpace(*authFilePath),
 		CleanupBuiltImages:        *pruneBuiltImage > 0,
+		Sealed:                    *sealed,
+		SealedAllowHosts:          sealedAllowHosts.Clone(),
 	})
 	if err != nil {
 		return fmt.Errorf("create agent executor: %w", err)
@@ -735,4 +740,31 @@ func (b *bindFlag) Clone() map[string]string {
 		out[host] = container
 	}
 	return out
+}
+
+type hostListFlag struct {
+	items []string
+}
+
+func (h *hostListFlag) String() string {
+	if h == nil || len(h.items) == 0 {
+		return ""
+	}
+	return strings.Join(h.items, ",")
+}
+
+func (h *hostListFlag) Set(value string) error {
+	host := strings.TrimSpace(value)
+	if host == "" {
+		return fmt.Errorf("host must not be empty")
+	}
+	h.items = append(h.items, host)
+	return nil
+}
+
+func (h *hostListFlag) Clone() []string {
+	if len(h.items) == 0 {
+		return nil
+	}
+	return append([]string(nil), h.items...)
 }

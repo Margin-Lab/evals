@@ -12,12 +12,23 @@ import (
 	"github.com/marginlab/margin-eval/agent-server/internal/api"
 	"github.com/marginlab/margin-eval/agent-server/internal/config"
 	"github.com/marginlab/margin-eval/agent-server/internal/fsutil"
+	"github.com/marginlab/margin-eval/agent-server/internal/gatekeeper"
 	"github.com/marginlab/margin-eval/agent-server/internal/logutil"
 	"github.com/marginlab/margin-eval/agent-server/internal/run"
 	"github.com/marginlab/margin-eval/agent-server/internal/state"
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "--gatekeeper" {
+		if err := gatekeeper.Run(os.Args[2:]); err != nil {
+			logutil.Fatal("gatekeeper.failed", map[string]any{
+				"error": err.Error(),
+			})
+			os.Exit(1)
+		}
+		return
+	}
+
 	cfg, err := config.FromEnv()
 	if err != nil {
 		logutil.Fatal("server.startup_failed", map[string]any{
