@@ -1,0 +1,394 @@
+{
+  "description": "Repo Raid target list: Seed to Series C companies with public TypeScript/Node repos, vetted for tools/raid/raid_batch.py.",
+  "checked_at": "2026-12-09T23:21:23Z",
+  "window": {
+    "days": 90,
+    "merged_since": "2026-09-10T23:21:23Z"
+  },
+  "method": "Checked over git, not the GitHub REST API, which this environment blocks for these repos. Existence: git ls-remote. Root files: the default branch's root tree. Merged PRs: unique PR numbers on the default branch's first-parent history since merged_since, from squash-merge subjects ending in (#N) and 'Merge pull request #N' merge commits; rebase-merged PRs leave no number and are not counted. human_prs_90d leaves out bot authors and release/dependency-bump PRs. The archived flag can't be read over git; every kept repo had commits in the window, and an archived repo can't take new commits.",
+  "criteria": {
+    "exists": "repository is reachable anonymously over git",
+    "package_json": "package.json at the repo root",
+    "lockfile": "package-lock.json, yarn.lock or pnpm-lock.yaml at the repo root",
+    "min_merged_prs_90d": 5
+  },
+  "tiers": {
+    "1": "Single-package repo with a root test script: the harvester can run the repo's own tests directly.",
+    "2": "Workspace monorepo with a root test script: harvestable, but per-package tests make some PRs drop out.",
+    "3": "No root test script: the harvester has to find a test runner in the dependencies, so expect a lower yield."
+  },
+  "flags": {
+    "near_threshold": "fewer than 10 merged PRs in the window",
+    "low_human_velocity": "fewer than 5 merged PRs from people (the rest are bots or releases)",
+    "no_root_test_script": "package.json at the root has no test script"
+  },
+  "sort": "tier ascending, then merged_prs_90d descending",
+  "counts": {
+    "checked": 30,
+    "kept": 24,
+    "skipped": 6
+  },
+  "targets": [
+    {
+      "repo": "descope/node-sdk",
+      "tier": 1,
+      "merged_prs_90d": 48,
+      "human_prs_90d": 33,
+      "default_branch": "main",
+      "package_manager": "npm",
+      "lockfile": "package-lock.json",
+      "monorepo": false,
+      "root_test_script": "jest --forceExit --coverage --ci --detectOpenHandles .*test.*",
+      "last_commit_at": "2026-12-09T15:53:10+00:00",
+      "flags": []
+    },
+    {
+      "repo": "muxinc/mux-node-sdk",
+      "tier": 1,
+      "merged_prs_90d": 24,
+      "human_prs_90d": 9,
+      "default_branch": "main",
+      "package_manager": "yarn",
+      "lockfile": "yarn.lock",
+      "monorepo": false,
+      "root_test_script": "./scripts/test",
+      "last_commit_at": "2026-12-08T10:49:12-05:00",
+      "flags": []
+    },
+    {
+      "repo": "knocklabs/knock-node",
+      "tier": 1,
+      "merged_prs_90d": 11,
+      "human_prs_90d": 2,
+      "default_branch": "main",
+      "package_manager": "yarn",
+      "lockfile": "yarn.lock",
+      "monorepo": false,
+      "root_test_script": "./scripts/test",
+      "last_commit_at": "2026-12-08T16:00:48-06:00",
+      "flags": [
+        "low_human_velocity"
+      ]
+    },
+    {
+      "repo": "neondatabase/serverless",
+      "tier": 1,
+      "merged_prs_90d": 6,
+      "human_prs_90d": 6,
+      "default_branch": "main",
+      "package_manager": "npm",
+      "lockfile": "package-lock.json",
+      "monorepo": false,
+      "root_test_script": "touch src && npm run test:type-shims && npm run test:node && npm run test:edge && npm run test:bun && npm run test:deno && npm run test:packages && npm run test:cloudflare && npm run test:vercel && npm run test:browser",
+      "last_commit_at": "2026-11-26T17:51:43+00:00",
+      "flags": [
+        "near_threshold"
+      ]
+    },
+    {
+      "repo": "planetscale/database-js",
+      "tier": 1,
+      "merged_prs_90d": 6,
+      "human_prs_90d": 6,
+      "default_branch": "main",
+      "package_manager": "npm",
+      "lockfile": "package-lock.json",
+      "monorepo": false,
+      "root_test_script": "npm run build && node --import tsx --test __tests__/*.test.ts",
+      "last_commit_at": "2026-12-07T09:38:38-05:00",
+      "flags": [
+        "near_threshold"
+      ]
+    },
+    {
+      "repo": "getsentry/sentry-javascript",
+      "tier": 2,
+      "merged_prs_90d": 1787,
+      "human_prs_90d": 1297,
+      "default_branch": "develop",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "nx run-many -t test --exclude=@sentry-internal/browser-integration-tests --exclude=@sentry-internal/bun-integration-tests --exclude=@sentry-internal/deno-integration-tests --exclude=@sentry-internal/e2e-tests --exclude=@sentry-internal/integration-shims --exclude=@sentry-internal/node-integration-tests --exclude=@sentry-internal/cloudflare-integration-tests --exclude=@sentry-internal/bundler-plugin-integration-tests",
+      "last_commit_at": "2026-12-09T20:30:31+00:00",
+      "flags": []
+    },
+    {
+      "repo": "vercel/ai",
+      "tier": 2,
+      "merged_prs_90d": 1579,
+      "human_prs_90d": 1081,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "turbo test --concurrency 16 --filter=!@example/*",
+      "last_commit_at": "2026-12-09T14:35:03-08:00",
+      "flags": []
+    },
+    {
+      "repo": "clerk/javascript",
+      "tier": 2,
+      "merged_prs_90d": 1017,
+      "human_prs_90d": 1006,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "FORCE_COLOR=1 turbo test --concurrency=${TURBO_CONCURRENCY:-80%}",
+      "last_commit_at": "2026-12-09T22:53:46+00:00",
+      "flags": []
+    },
+    {
+      "repo": "posthog/posthog-js",
+      "tier": 2,
+      "merged_prs_90d": 706,
+      "human_prs_90d": 630,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "turbo run lint test:unit test:built test:functional test:e2e test:rrweb //#test:rrweb-declarations",
+      "last_commit_at": "2026-12-09T21:50:57+00:00",
+      "flags": []
+    },
+    {
+      "repo": "prisma/prisma",
+      "tier": 2,
+      "merged_prs_90d": 591,
+      "human_prs_90d": 164,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "turbo run test --continue",
+      "last_commit_at": "2026-12-08T10:20:30+00:00",
+      "flags": []
+    },
+    {
+      "repo": "snyk/cli",
+      "tier": 2,
+      "merged_prs_90d": 207,
+      "human_prs_90d": 207,
+      "default_branch": "main",
+      "package_manager": "npm",
+      "lockfile": "package-lock.json",
+      "monorepo": true,
+      "root_test_script": "npm run test:unit && npm run test:acceptance && npm run test:tap",
+      "last_commit_at": "2026-12-09T21:12:33+01:00",
+      "flags": []
+    },
+    {
+      "repo": "temporalio/sdk-typescript",
+      "tier": 2,
+      "merged_prs_90d": 191,
+      "human_prs_90d": 167,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "pnpm --recursive --parallel --workspace-concurrency=1 --stream run test",
+      "last_commit_at": "2026-12-09T05:25:56+00:00",
+      "flags": []
+    },
+    {
+      "repo": "e2b-dev/e2b",
+      "tier": 2,
+      "merged_prs_90d": 163,
+      "human_prs_90d": 32,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "pnpm --dir packages/js-sdk build && pnpm --recursive --if-present run test",
+      "last_commit_at": "2026-12-09T14:14:51+00:00",
+      "flags": []
+    },
+    {
+      "repo": "dubinc/dub",
+      "tier": 2,
+      "merged_prs_90d": 133,
+      "human_prs_90d": 133,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "turbo run test",
+      "last_commit_at": "2026-12-03T12:32:56-08:00",
+      "flags": []
+    },
+    {
+      "repo": "liveblocks/liveblocks",
+      "tier": 2,
+      "merged_prs_90d": 91,
+      "human_prs_90d": 32,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "turbo run test",
+      "last_commit_at": "2026-12-08T10:11:48+01:00",
+      "flags": []
+    },
+    {
+      "repo": "resend/resend-node",
+      "tier": 2,
+      "merged_prs_90d": 80,
+      "human_prs_90d": 52,
+      "default_branch": "canary",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "vitest run --exclude e2e",
+      "last_commit_at": "2026-12-09T14:39:33-03:00",
+      "flags": []
+    },
+    {
+      "repo": "langfuse/langfuse-js",
+      "tier": 2,
+      "merged_prs_90d": 59,
+      "human_prs_90d": 37,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "vitest run",
+      "last_commit_at": "2026-12-08T12:01:08+01:00",
+      "flags": []
+    },
+    {
+      "repo": "linear/linear",
+      "tier": 2,
+      "merged_prs_90d": 57,
+      "human_prs_90d": 34,
+      "default_branch": "master",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "pnpm -r test",
+      "last_commit_at": "2026-12-09T15:39:26+09:00",
+      "flags": []
+    },
+    {
+      "repo": "triggerdotdev/trigger.dev",
+      "tier": 2,
+      "merged_prs_90d": 52,
+      "human_prs_90d": 21,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "turbo run test --concurrency=1 -- --run",
+      "last_commit_at": "2026-12-09T23:06:14+00:00",
+      "flags": []
+    },
+    {
+      "repo": "upstash/redis-js",
+      "tier": 2,
+      "merged_prs_90d": 30,
+      "human_prs_90d": 25,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": "pnpm -r test",
+      "last_commit_at": "2026-12-08T10:29:02+03:00",
+      "flags": []
+    },
+    {
+      "repo": "infisical/infisical",
+      "tier": 3,
+      "merged_prs_90d": 1017,
+      "human_prs_90d": 988,
+      "default_branch": "main",
+      "package_manager": "npm",
+      "lockfile": "package-lock.json",
+      "monorepo": false,
+      "root_test_script": null,
+      "last_commit_at": "2026-12-09T18:20:11-05:00",
+      "flags": [
+        "no_root_test_script"
+      ]
+    },
+    {
+      "repo": "inngest/inngest-js",
+      "tier": 3,
+      "merged_prs_90d": 93,
+      "human_prs_90d": 79,
+      "default_branch": "main",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": null,
+      "last_commit_at": "2026-12-09T13:23:05-05:00",
+      "flags": [
+        "no_root_test_script"
+      ]
+    },
+    {
+      "repo": "supabase/supabase-js",
+      "tier": 3,
+      "merged_prs_90d": 66,
+      "human_prs_90d": 49,
+      "default_branch": "master",
+      "package_manager": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "monorepo": true,
+      "root_test_script": null,
+      "last_commit_at": "2026-12-08T09:48:43+01:00",
+      "flags": [
+        "no_root_test_script"
+      ]
+    },
+    {
+      "repo": "pinecone-io/pinecone-ts-client",
+      "tier": 3,
+      "merged_prs_90d": 23,
+      "human_prs_90d": 15,
+      "default_branch": "main",
+      "package_manager": "npm",
+      "lockfile": "package-lock.json",
+      "monorepo": false,
+      "root_test_script": null,
+      "last_commit_at": "2026-11-05T17:39:59+00:00",
+      "flags": [
+        "no_root_test_script"
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "repo": "unkeyed/unkey",
+      "reason": "not_found",
+      "detail": "GitHub refused anonymous git access, which it does for repos that are private, renamed or deleted."
+    },
+    {
+      "repo": "get-convex/convex-js",
+      "reason": "no_supported_lockfile",
+      "detail": "Root package.json but no package-lock.json, yarn.lock or pnpm-lock.yaml is committed."
+    },
+    {
+      "repo": "launchdarkly/js-core",
+      "reason": "no_supported_lockfile",
+      "detail": "Root package.json but no package-lock.json, yarn.lock or pnpm-lock.yaml is committed."
+    },
+    {
+      "repo": "algolia/algoliasearch-client-javascript",
+      "reason": "low_pr_velocity",
+      "detail": "0 merged PRs in the last 90 days (55 commits on main). Every commit is a generated push by algolia-api-clients-automation-bot; PRs land in algolia/api-clients-automation.",
+      "merged_prs_90d": 0
+    },
+    {
+      "repo": "stytchauth/stytch-node",
+      "reason": "low_pr_velocity",
+      "detail": "2 merged PRs in the last 90 days (2 commits on main).",
+      "merged_prs_90d": 2
+    },
+    {
+      "repo": "supertokens/supertokens-node",
+      "reason": "low_pr_velocity",
+      "detail": "4 merged PRs in the last 90 days (6 commits on master).",
+      "merged_prs_90d": 4
+    }
+  ]
+}
