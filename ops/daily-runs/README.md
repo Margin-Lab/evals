@@ -40,7 +40,7 @@ Daily agent defaults are versioned under `configs/example-agent-configs/`:
 | Tracker | Configuration | Model | Reasoning effort |
 | --- | --- | --- | --- |
 | Codex | `codex-gpt-6.2-sol-high` | `gpt-6.2-sol` | `high` |
-| Claude Code | `claude-code-opus-5.5-high` | `claude-opus-5-5` | `high` |
+| Claude Code | `claude-code-opus-5.6-high` | `claude-opus-5-6` | `high` |
 | Antigravity CLI (trial, 6 tasks a night) | `antigravity-cli-gemini-4-neon-high` | `gemini-4-neon-high` | `high` |
 
 Both use direct configuration so exact model IDs and effort levels reach the
@@ -50,7 +50,9 @@ are no longer used. Credentials, eval settings, and the Claude warm-up script
 remain local. Fast-forward the production checkout to activate these defaults.
 Codex writes new runs under `runs/codex/gpt-6-2-sol-high` from 2026-12-04;
 statistics still read the GPT-6.1 Sol high and Sol 5.6 high/xhigh series for
-their history. Claude retains its existing run directory.
+their history. Claude retains its existing run directory: Opus 5.6 runs from
+2026-12-25 go there too, and statistics read the earlier Opus runs for their
+history.
 
 ### Baselines
 
@@ -62,15 +64,16 @@ fixed set of days, the same days the site's sustained-drop check uses
 
 | Tracker | Baseline | Days | Graded tasks |
 | --- | --- | --- | --- |
-| Codex (GPT-6.1 Sol/high) | 0.6074 | 2026-11-08 to 2026-11-26, 18 runs | 540 of 889 passed |
+| Codex (GPT-6.2 Sol/high) | 0.5705 | 2026-12-04 to 2026-12-24, 19 runs | 542 of 950 passed |
 | Claude Code (Opus 5.5/high) | 0.7793 | 2026-09-24 to 2026-11-26, 21 runs | 784 of 1006 passed |
 
 When a tracker's model changes, collect a new baseline, then change the rate here,
 in `run-codex.sh` or `run-claude-code.sh`, and the window on the site together.
 
-Codex is collecting GPT-6.2 Sol/high's baseline from its first run on
-2026-12-04, and the site pauses detection for Codex meanwhile. Until the new
-baseline is set, Codex's window tests still use GPT-6.1 Sol/high's rate above.
+Claude Code is collecting Opus 5.6/high's baseline from its first run on
+2026-12-25, and the site pauses detection for Claude Code meanwhile. Until the
+new baseline is set, Claude Code's window tests still use Opus 5.5/high's rate
+above.
 
 ### One agent CLI version per run
 

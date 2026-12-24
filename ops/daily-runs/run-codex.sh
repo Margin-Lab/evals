@@ -16,13 +16,11 @@ TARGET_DIR="${CODEX_RUNS_DIR}/${MODEL_SERIES}/${RUN_TIMESTAMP}"
 RUNS_DIR="$(dirname "${TARGET_DIR}")"
 RUN_DATE="${TARGET_DIR##*/}"
 RUN_DATE_FORMATTED="${RUN_DATE:0:4}-${RUN_DATE:4:2}-${RUN_DATE:6:2}"
-# GPT-6.2 Sol/high is collecting its baseline, and the site pauses detection for
-# Codex meanwhile (CODEX_BASELINE_COLLECTING in the site's
-# hosting/src/lib/tracker-mode.ts). Until it is set, the window tests still use
-# GPT-6.1 Sol/high's baseline: the pooled pass rate of its daily runs from
-# 2026-11-08 to 2026-11-26 (540 of 889 graded tasks, 18 runs). The new baseline
-# must match the window the site sets with it; the site build stops if they differ.
-BASELINE_P0="${CODEX_BASELINE_P0:-0.6074}"
+# GPT-6.2 Sol/high's baseline: the pooled pass rate of its daily runs from
+# 2026-12-04 to 2026-12-24 (542 of 950 graded tasks, 19 runs). It must match
+# CODEX_BASELINE_WINDOW in the site's hosting/src/lib/tracker-mode.ts; the site
+# build stops if they differ.
+BASELINE_P0="${CODEX_BASELINE_P0:-0.5705}"
 marginlab_load_daily_run_policy
 SYNC_DESTINATION="${RAW_REPOSITORY}/data/benchmarks/degradation_trackers/codex/swe-bench-pro/data"
 BASELINE_SERIES=(

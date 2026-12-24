@@ -14,10 +14,12 @@ TARGET_DIR="${DAILY_STATE_DIR}/runs/claude-code/${RUN_TIMESTAMP}"
 RUNS_DIR="$(dirname "${TARGET_DIR}")"
 RUN_DATE="${TARGET_DIR##*/}"
 RUN_DATE_FORMATTED="${RUN_DATE:0:4}-${RUN_DATE:4:2}-${RUN_DATE:6:2}"
+# Opus 5.6/high is collecting its baseline, and the site pauses detection for
+# Claude Code meanwhile (CLAUDE_BASELINE_COLLECTING in the site's
+# hosting/src/lib/tracker-mode.ts). Until it is set, the window tests still use
 # Opus 5.5/high's baseline: the pooled pass rate of its daily runs from
-# 2026-09-24 to 2026-11-26 (784 of 1006 graded tasks, 21 runs). It must match
-# CLAUDE_BASELINE_WINDOW in the site's hosting/src/lib/tracker-mode.ts; the site
-# build stops if they differ.
+# 2026-09-24 to 2026-11-26 (784 of 1006 graded tasks, 21 runs). The new baseline
+# must match the window the site sets with it; the site build stops if they differ.
 BASELINE_P0="${CLAUDE_CODE_BASELINE_P0:-0.7793}"
 marginlab_load_daily_run_policy
 SYNC_DESTINATION="${RAW_REPOSITORY}/data/benchmarks/degradation_trackers/claude_code/swe-bench-pro/data"
@@ -68,9 +70,9 @@ fi
 # neither split the run across versions nor fail tasks while it is uploading.
 PINNED_CONFIG_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/marginlab-claude-code-config.XXXXXX")"
 trap 'rm -rf -- "${PINNED_CONFIG_ROOT}"' EXIT
-AGENT_CONFIG="${PINNED_CONFIG_ROOT}/claude-code-opus-5.5-high"
+AGENT_CONFIG="${PINNED_CONFIG_ROOT}/claude-code-opus-5.6-high"
 CLAUDE_VERSION="$(python3 "${SCRIPT_DIR}/lib/pin_agent_config.py" \
-  --config "${SCRIPT_DIR}/../../configs/example-agent-configs/claude-code-opus-5.5-high" \
+  --config "${SCRIPT_DIR}/../../configs/example-agent-configs/claude-code-opus-5.6-high" \
   --version-input claude_version \
   --package @anthropic-ai/claude-code \
   --binary claude \

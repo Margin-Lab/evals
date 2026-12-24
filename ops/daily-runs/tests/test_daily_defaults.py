@@ -15,7 +15,7 @@ class DailyDefaultsTests(unittest.TestCase):
     def test_daily_model_defaults(self):
         for tracker, name, model in (
             ("codex", "codex-gpt-6.2-sol-high", "gpt-6.2-sol"),
-            ("claude-code", "claude-code-opus-5.5-high", "claude-opus-5-5"),
+            ("claude-code", "claude-code-opus-5.6-high", "claude-opus-5-6"),
         ):
             with self.subTest(tracker=tracker), tempfile.TemporaryDirectory() as tmp:
                 workspace = Path(tmp)
@@ -113,7 +113,7 @@ class DailyDefaultsTests(unittest.TestCase):
         # Each window-test baseline is documented with the days it came from.
         readme = (ROOT / "ops/daily-runs/README.md").read_text()
         for script, variable, label in (
-            ("run-codex.sh", "CODEX_BASELINE_P0", "Codex (GPT-6.1 Sol/high)"),
+            ("run-codex.sh", "CODEX_BASELINE_P0", "Codex (GPT-6.2 Sol/high)"),
             ("run-claude-code.sh", "CLAUDE_CODE_BASELINE_P0", "Claude Code (Opus 5.5/high)"),
         ):
             with self.subTest(script=script):
