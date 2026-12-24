@@ -113,7 +113,7 @@ class DailyDefaultsTests(unittest.TestCase):
         # Each window-test baseline is documented with the days it came from.
         readme = (ROOT / "ops/daily-runs/README.md").read_text()
         for script, variable, label in (
-            ("run-codex.sh", "CODEX_BASELINE_P0", "Codex (GPT-6.1 Sol/high)"),
+            ("run-codex.sh", "CODEX_BASELINE_P0", "Codex (GPT-6.2 Sol/high)"),
             ("run-claude-code.sh", "CLAUDE_CODE_BASELINE_P0", "Claude Code (Opus 5.5/high)"),
         ):
             with self.subTest(script=script):

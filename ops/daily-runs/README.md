@@ -64,15 +64,11 @@ fixed set of days, the same days the site's sustained-drop check uses
 
 | Tracker | Baseline | Days | Graded tasks |
 | --- | --- | --- | --- |
-| Codex (GPT-6.1 Sol/high) | 0.6074 | 2026-11-08 to 2026-11-26, 18 runs | 540 of 889 passed |
+| Codex (GPT-6.2 Sol/high) | 0.5705 | 2026-12-04 to 2026-12-24, 19 runs | 542 of 950 passed |
 | Claude Code (Opus 5.5/high) | 0.7793 | 2026-09-24 to 2026-11-26, 21 runs | 784 of 1006 passed |
 
 When a tracker's model changes, collect a new baseline, then change the rate here,
 in `run-codex.sh` or `run-claude-code.sh`, and the window on the site together.
-
-Codex is collecting GPT-6.2 Sol/high's baseline from its first run on
-2026-12-04, and the site pauses detection for Codex meanwhile. Until the new
-baseline is set, Codex's window tests still use GPT-6.1 Sol/high's rate above.
 
 Claude Code is collecting Opus 5.6/high's baseline from its first run on
 2026-12-25, and the site pauses detection for Claude Code meanwhile. Until the
